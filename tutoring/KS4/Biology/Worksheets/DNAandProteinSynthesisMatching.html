@@ -1,0 +1,434 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Base Pair Match</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: two strands of cards joined by drawn rungs. Each link a student makes is a base pair, and a helix in the toolbar fills up with them. */
+:root {
+  --bg: #f1f3f9; --surface: #ffffff; --term: #dfe3f4; --fg: #181c33; --muted: #565c7a; --line: #b9bfd8;
+  --a: #3550e0; --t: #ad2c98; --g: #a85f00; --c: #07778a;
+  --ok: #17794a; --bad: #c4243a; --on: #ffffff;
+  --ok-soft: #dcf2e6; --bad-soft: #fbe3e6;
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --body: "Atkinson Hyperlegible", Verdana, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12152a; --surface: #1c2039; --term: #2a2f52; --fg: #eef0fb; --muted: #a9aeca; --line: #474d73;
+  --a: #8c9eff; --t: #ec84d8; --g: #f0ac4e; --c: #4fcfe2;
+  --ok: #55d596; --bad: #ff8391; --on: #10132a;
+  --ok-soft: #173a2c; --bad-soft: #451f2b; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #12152a; --surface: #1c2039; --term: #2a2f52; --fg: #eef0fb; --muted: #a9aeca; --line: #474d73;
+  --a: #8c9eff; --t: #ec84d8; --g: #f0ac4e; --c: #4fcfe2;
+  --ok: #55d596; --bad: #ff8391; --on: #10132a;
+  --ok-soft: #173a2c; --bad-soft: #451f2b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 1rem/1.4 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.page {
+  max-width: 1040px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 56px;
+}
+h1 { font: 800 clamp(2rem, 6vw, 3.25rem)/1.02 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.intro { margin: 10px 0 18px; color: var(--muted); max-width: 62ch; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
+
+.topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.topic { background: transparent; border: 1.5px solid var(--line); border-radius: 4px; padding: 6px 12px; font-size: .9rem; }
+.topic[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); font-weight: 700; }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 12px 10px; margin-top: 12px;
+  border-bottom: 1.5px solid var(--line);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center;
+}
+.progress { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.count { font: 800 1.35rem/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count small { font: 400 .8rem var(--body); color: var(--muted); }
+#helix { flex: 1; min-width: 0; height: 36px; display: block; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.btn { border: 1.5px solid var(--line); background: var(--surface); border-radius: 4px; padding: 8px 12px; font-size: .9rem; }
+.btn.primary { background: var(--a); border-color: var(--a); color: var(--on); font-weight: 700; }
+.btn:disabled { opacity: .45; cursor: default; }
+#message { grid-column: 1 / -1; margin: 0; min-height: 1.4em; font-size: .95rem; color: var(--muted); }
+#message.good { color: var(--ok); font-weight: 700; }
+
+.heads, #board { display: grid; grid-template-columns: minmax(0, 5fr) clamp(30px, 12vw, 170px) minmax(0, 8fr); }
+.heads { margin-top: 18px; padding-bottom: 6px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.heads span:last-child { grid-column: 3; padding-left: 16px; }
+#board { position: relative; row-gap: 8px; }
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+#lines path { fill: none; stroke-width: 3; stroke-linecap: round; transition: opacity .12s; }
+#lines path.dim { opacity: .14; }
+#lines path.hot { stroke-width: 5; }
+#lines path.wrong { stroke-dasharray: 3 8; }
+#lines path.temp { stroke: var(--fg); stroke-dasharray: 2 7; }
+
+.item {
+  position: relative; z-index: 1; text-align: left; min-width: 0; min-height: 52px; width: 100%;
+  display: flex; align-items: center; border-radius: 6px; touch-action: manipulation;
+  user-select: none; -webkit-user-select: none; transition: background-color .12s, border-color .12s;
+  overflow-wrap: anywhere;
+}
+.term { grid-column: 1; background: var(--term); border: 2px solid var(--term); padding: 8px 20px 8px 12px; font-weight: 700; line-height: 1.2; }
+.def { grid-column: 3; background: var(--surface); border: 2px solid var(--line); padding: 8px 12px 8px 22px; font-size: .96rem; line-height: 1.3; }
+.item:hover { border-color: var(--fg); }
+.item.selected { border-color: var(--a); background: var(--surface); box-shadow: 0 0 0 2px var(--a); }
+.item.ok { border-color: var(--ok); background: var(--ok-soft); cursor: default; }
+.item.bad { border-color: var(--bad); background: var(--bad-soft); }
+.node {
+  position: absolute; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%;
+  display: grid; place-items: center; z-index: 3; font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--bg); border: 2px solid var(--line); color: var(--muted); line-height: 1;
+}
+.term .node { right: -14px; }
+.def .node { left: -14px; }
+.linked .node { background: var(--pair); border-color: var(--pair); color: var(--on); }
+.selected .node { border-color: var(--a); color: var(--a); background: var(--surface); }
+
+.note { margin-top: 28px; color: var(--muted); font-size: .9rem; max-width: 65ch; }
+@media (max-width: 640px) {
+  .bar { grid-template-columns: minmax(0, 1fr); }
+  .actions { justify-content: stretch; }
+  .actions { flex-wrap: nowrap; gap: 6px; }
+  .actions .btn { flex: 1 1 0; min-width: 0; padding: 7px 4px; font-size: .82rem; }
+  #message:empty { display: none; }
+  .term { font-size: .9rem; padding: 8px 15px 8px 8px; }
+  .def { font-size: .88rem; padding: 8px 8px 8px 16px; }
+  .node { width: 24px; height: 24px; margin-top: -12px; }
+  .term .node { right: -12px; } .def .node { left: -12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="page">
+  <h1>Base Pair Match</h1>
+  <p class="intro">Link each DNA and protein synthesis term to its definition. Select a term, then a definition. With a mouse, you can also drag between them. Select a linked card to change it.</p>
+  <div class="topics" role="group" aria-label="Choose a topic" id="topics"></div>
+
+  <div class="bar">
+    <div class="progress">
+      <div class="count" id="count"></div>
+      <svg id="helix" viewBox="0 0 440 36" preserveAspectRatio="none" role="img" aria-label="Progress helix"></svg>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="check" type="button">Check answers</button>
+      <button class="btn" id="reveal" type="button">Show answers</button>
+      <button class="btn" id="restart" type="button">Start again</button>
+    </div>
+    <p id="message" aria-live="polite"></p>
+  </div>
+
+  <div class="heads" aria-hidden="true"><span>Term</span><span>Definition</span></div>
+  <div id="board">
+    <svg id="lines" aria-hidden="true"></svg>
+  </div>
+  <p class="note">Correct links lock when you check. Wrong links turn into red dotted lines, so select either card and try again.</p>
+</div>
+
+<script>
+const DATA = [
+  ["Nitrogenous base", "The part of a nucleotide that carries genetic information. In DNA it is A, T, G or C.", "structure"],
+  ["Nucleotide", "The monomer of DNA and RNA, made of a sugar, a phosphate group and a base.", "structure"],
+  ["Pentose sugar", "A five-carbon sugar: deoxyribose in DNA and ribose in RNA.", "structure"],
+  ["Phosphate backbone", "The strong outer chain of a strand, made of alternating sugar and phosphate groups joined by covalent bonds.", "structure"],
+  ["Double helix", "The twisted ladder shape formed by two complementary DNA strands.", "structure"],
+  ["Number of H bonds between A and T", "2 hydrogen bonds", "structure"],
+  ["Number of H bonds between G and C", "3 hydrogen bonds", "structure"],
+  ["Purines", "Larger bases with a double-ring structure: adenine and guanine.", "structure"],
+  ["Pyrimidines", "Smaller bases with a single-ring structure: cytosine, thymine and uracil.", "structure"],
+  ["Transcription", "Copying the base sequence of a gene from DNA into a messenger molecule.", "protein"],
+  ["Translation", "Reading the base sequence of mRNA to join amino acids into a polypeptide.", "protein"],
+  ["DNA polymerase", "Enzyme that adds nucleotides to a new strand during replication, using the old strand as a template.", "replication"],
+  ["RNA polymerase", "Enzyme that joins free RNA nucleotides to make a copy of a gene.", "protein"],
+  ["Ribosome", "Cell structure where mRNA is read and amino acids are joined into a protein.", "protein"],
+  ["5′ to 3′", "The direction in which new DNA and RNA strands are always built.", "replication"],
+  ["Ligase", "Enzyme that joins DNA fragments by sealing gaps in the backbone.", "replication"],
+  ["Helicase", "Enzyme that unwinds DNA and separates the strands by breaking hydrogen bonds.", "replication"],
+  ["Lagging strand", "New strand built in short fragments, away from the replication fork.", "replication"],
+  ["Leading strand", "New strand built continuously, towards the replication fork.", "replication"],
+  ["Codon", "A sequence of three bases on mRNA that codes for one amino acid.", "protein"],
+  ["Anticodon", "Three bases on a tRNA molecule that are complementary to a sequence on mRNA.", "protein"],
+  ["mRNA", "Single-stranded molecule that carries a copy of a gene from the nucleus to the cytoplasm.", "protein"]
+].map((d, id) => ({ id, term: d[0], def: d[1], topic: d[2] }));
+
+const TOPICS = [["all", "All terms"], ["structure", "DNA structure"], ["replication", "Replication"], ["protein", "Protein synthesis"]];
+const PAIRS = ["--a", "--t", "--g", "--c"];
+const $ = id => document.getElementById(id);
+const board = $("board"), lines = $("lines"), helix = $("helix"), msg = $("message");
+const NS = "http://www.w3.org/2000/svg";
+
+let topic = "all", items = [], labels = new Map(), links = new Map(), result = new Map();
+let selected = null, revealed = false, checks = 0, finished = false, drag = null, suppressClick = false, hovered = null;
+const els = { term: new Map(), def: new Map() };
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function start() {
+  items = DATA.filter(d => topic === "all" || d.topic === topic);
+  const terms = shuffle(items);
+  let defs;
+  do { defs = shuffle(items); } while (defs.some((d, i) => d.id === terms[i].id));
+  links = new Map(); result = new Map(); labels = new Map();
+  selected = null; revealed = false; checks = 0; finished = false;
+  board.querySelectorAll(".item").forEach(e => e.remove());
+  els.term.clear(); els.def.clear();
+  terms.forEach((d, i) => {
+    labels.set(d.id, i + 1);
+    const t = makeItem("term", d, d.term, i + 1), r = makeItem("def", defs[i], defs[i].def, i + 1);
+    t.style.gridRow = r.style.gridRow = i + 1;
+    board.append(t, r);
+  });
+  setMessage("");
+  render();
+}
+
+function makeItem(side, d, text, row) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "item " + side; b.dataset.side = side; b.dataset.id = d.id;
+  b.id = side + "-" + d.id;
+  const span = document.createElement("span"); span.textContent = text;
+  const node = document.createElement("span"); node.className = "node"; node.setAttribute("aria-hidden", "true");
+  b.append(span, node);
+  els[side].set(d.id, b);
+  return b;
+}
+
+const ownerOf = defId => { for (const [t, d] of links) if (d === defId) return t; return null; };
+function isLocked(side, id) {
+  if (revealed) return true;
+  const t = side === "term" ? id : ownerOf(id);
+  return t !== null && result.get(t) === "ok";
+}
+function unlink(t) { links.delete(t); result.delete(t); }
+function connect(t, d) {
+  const prev = ownerOf(d);
+  if (prev !== null) unlink(prev);
+  links.set(t, d); result.delete(t);
+  selected = null;
+  setMessage("");
+}
+function choose(side, id) {
+  if (isLocked(side, id)) return;
+  if (selected && selected.side === side && selected.id === id) { selected = null; }
+  else if (selected && selected.side !== side) {
+    side === "term" ? connect(id, selected.id) : connect(selected.id, id);
+  } else {
+    if (!selected) { const t = side === "term" ? id : ownerOf(id); if (t !== null && links.has(t)) unlink(t); }
+    selected = { side, id };
+  }
+  render();
+}
+
+function setMessage(text, good) { msg.textContent = text; msg.className = good ? "good" : ""; }
+
+function check() {
+  checks++; result = new Map();
+  let ok = 0, bad = 0;
+  for (const [t, d] of links) { const r = t === d ? "ok" : "bad"; result.set(t, r); r === "ok" ? ok++ : bad++; }
+  const missing = items.length - links.size;
+  selected = null;
+  if (ok === items.length) {
+    finished = true;
+    setMessage(`All ${ok} correct on ${checks === 1 ? "your first check" : "check " + checks}. Well done.`, true);
+  } else {
+    const parts = [`${ok} correct`];
+    if (bad) parts.push(`${bad} to fix`);
+    if (missing) parts.push(`${missing} not linked yet`);
+    setMessage(parts.join(", ") + ".");
+  }
+  render();
+}
+function reveal() {
+  links = new Map(items.map(d => [d.id, d.id])); result = new Map(items.map(d => [d.id, "ok"]));
+  revealed = true; selected = null;
+  setMessage("Answers shown. Select Start again for a new shuffle.");
+  render();
+}
+
+function pairColour(t) {
+  const r = result.get(t);
+  if (r === "ok") return "var(--ok)";
+  if (r === "bad") return "var(--bad)";
+  return `var(${PAIRS[labels.get(t) % 4]})`;
+}
+
+function nodePoint(el) {
+  const n = el.querySelector(".node").getBoundingClientRect(), b = board.getBoundingClientRect();
+  return [n.left + n.width / 2 - b.left, n.top + n.height / 2 - b.top];
+}
+function curve(p, q) {
+  const mx = (p[0] + q[0]) / 2;
+  return `M${p[0]} ${p[1]} C${mx} ${p[1]} ${mx} ${q[1]} ${q[0]} ${q[1]}`;
+}
+function drawLines() {
+  lines.replaceChildren();
+  for (const [t, d] of links) {
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("d", curve(nodePoint(els.term.get(t)), nodePoint(els.def.get(d))));
+    path.style.stroke = pairColour(t);
+    path.dataset.t = t;
+    if (result.get(t) === "bad") path.classList.add("wrong");
+    lines.append(path);
+  }
+  if (drag && drag.moved) {
+    const b = board.getBoundingClientRect();
+    const src = els[drag.side].get(drag.id);
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("class", "temp");
+    path.setAttribute("d", curve(nodePoint(src), [drag.x - b.left, drag.y - b.top]));
+    lines.append(path);
+  }
+  applyHover();
+}
+function applyHover() {
+  lines.querySelectorAll("path:not(.temp)").forEach(p => {
+    const on = hovered !== null && +p.dataset.t === hovered;
+    p.classList.toggle("hot", on);
+    p.classList.toggle("dim", hovered !== null && !on);
+  });
+}
+
+function drawHelix() {
+  helix.replaceChildren();
+  const n = items.length, W = 440, H = 36, turns = n > 12 ? 3 : 2;
+  const y = (x, s) => H / 2 + s * 14 * Math.sin((x / W) * turns * 2 * Math.PI);
+  const ok = [...result.values()].filter(r => r === "ok").length;
+  const bad = [...result.values()].filter(r => r === "bad").length;
+  const add = (tag, attrs, style) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); Object.assign(e.style, style || {}); helix.append(e); };
+  for (let i = 0; i < n; i++) {
+    const x = (i + .5) * W / n;
+    let colour = "var(--line)", width = 1;
+    if (i < ok) { colour = "var(--ok)"; width = 4; }
+    else if (i < ok + bad) { colour = "var(--bad)"; width = 4; }
+    else if (i < links.size) { colour = `var(${PAIRS[i % 4]})`; width = 4; }
+    add("line", { x1: x, x2: x, y1: y(x, 1), y2: y(x, -1), "vector-effect": "non-scaling-stroke" }, { stroke: colour, strokeWidth: width });
+  }
+  [1, -1].forEach(s => {
+    let d = "";
+    for (let x = 0; x <= W; x += 4) d += (x ? "L" : "M") + x + " " + y(x, s).toFixed(2);
+    add("path", { d, fill: "none", "vector-effect": "non-scaling-stroke" }, { stroke: "var(--fg)", strokeWidth: 2 });
+  });
+  helix.setAttribute("aria-label", `${links.size} of ${n} terms linked`);
+}
+
+function render() {
+  for (const d of items) {
+    const term = els.term.get(d.id), def = els.def.get(d.id);
+    const defOwner = ownerOf(d.id);
+    const tr = result.get(d.id), dr = defOwner !== null ? result.get(defOwner) : undefined;
+    term.className = "item term" + (links.has(d.id) ? " linked" : "") + (tr ? " " + tr : "") + (selected && selected.side === "term" && selected.id === d.id ? " selected" : "");
+    def.className = "item def" + (defOwner !== null ? " linked" : "") + (dr ? " " + dr : "") + (selected && selected.side === "def" && selected.id === d.id ? " selected" : "");
+    term.style.setProperty("--pair", links.has(d.id) ? pairColour(d.id) : "transparent");
+    def.style.setProperty("--pair", defOwner !== null ? pairColour(defOwner) : "transparent");
+    term.querySelector(".node").textContent = tr === "ok" ? "✓" : tr === "bad" ? "✕" : labels.get(d.id);
+    def.querySelector(".node").textContent = defOwner !== null ? labels.get(defOwner) : "";
+    const state = id => id === undefined ? "" : id === "ok" ? ", correct" : ", incorrect";
+    term.setAttribute("aria-label", `Term ${labels.get(d.id)}: ${d.term}${links.has(d.id) ? ", linked" : ""}${state(tr)}`);
+    def.setAttribute("aria-label", `Definition: ${d.def}${defOwner !== null ? `, linked to term ${labels.get(defOwner)}` : ""}${state(dr)}`);
+    term.setAttribute("aria-pressed", selected && selected.side === "term" && selected.id === d.id ? "true" : "false");
+    def.setAttribute("aria-pressed", selected && selected.side === "def" && selected.id === d.id ? "true" : "false");
+  }
+  $("count").innerHTML = `${links.size}/${items.length} <small>linked</small>`;
+  $("check").disabled = links.size === 0 || revealed || finished;
+  $("reveal").disabled = revealed;
+  drawLines(); drawHelix();
+}
+
+/* A second press confirms anything that would wipe a student's work. */
+let armed = null;
+function guarded(btn, label, fn) {
+  if (links.size === 0 || (armed && armed.btn === btn)) { disarm(); fn(); return; }
+  disarm();
+  const original = btn.textContent;
+  btn.textContent = label;
+  armed = { btn, original, timer: setTimeout(disarm, 3500) };
+}
+function disarm() { if (!armed) return; clearTimeout(armed.timer); armed.btn.textContent = armed.original; armed = null; }
+
+$("check").addEventListener("click", () => { disarm(); check(); });
+$("reveal").addEventListener("click", e => guarded(e.currentTarget, "Press again to show", reveal));
+$("restart").addEventListener("click", e => guarded(e.currentTarget, "Press again to restart", start));
+
+TOPICS.forEach(([key, label]) => {
+  const b = document.createElement("button");
+  const n = key === "all" ? DATA.length : DATA.filter(d => d.topic === key).length;
+  b.type = "button"; b.className = "topic"; b.textContent = `${label} (${n})`; b.dataset.key = key;
+  b.setAttribute("aria-pressed", key === topic ? "true" : "false");
+  b.addEventListener("click", () => {
+    if (key === topic) return;
+    guarded(b, "Press again to switch", () => {
+      topic = key;
+      document.querySelectorAll(".topic").forEach(x => x.setAttribute("aria-pressed", x.dataset.key === key ? "true" : "false"));
+      start();
+    });
+  });
+  $("topics").append(b);
+});
+
+board.addEventListener("click", e => {
+  const el = e.target.closest(".item");
+  if (!el) return;
+  if (suppressClick) { suppressClick = false; return; }
+  choose(el.dataset.side, +el.dataset.id);
+});
+
+/* Mouse drag. Touch stays tap-to-link so students can still scroll the list. */
+board.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".item");
+  if (!el || e.pointerType !== "mouse" || e.button !== 0) return;
+  const side = el.dataset.side, id = +el.dataset.id;
+  if (isLocked(side, id)) return;
+  drag = { side, id, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, moved: false };
+});
+document.addEventListener("pointermove", e => {
+  if (!drag) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (!drag.moved && Math.hypot(drag.x - drag.sx, drag.y - drag.sy) > 6) {
+    drag.moved = true; selected = { side: drag.side, id: drag.id }; render(); autoscroll();
+  }
+  if (drag.moved) drawLines();
+});
+document.addEventListener("pointerup", e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.moved) { return; }
+  const over = document.elementFromPoint(e.clientX, e.clientY);
+  const el = over && over.closest(".item");
+  suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+  selected = null;
+  if (el && el.dataset.side !== d.side && !isLocked(el.dataset.side, +el.dataset.id)) {
+    d.side === "term" ? connect(d.id, +el.dataset.id) : connect(+el.dataset.id, d.id);
+  }
+  render();
+});
+function autoscroll() {
+  if (!drag || !drag.moved) return;
+  const edge = 70, h = window.innerHeight;
+  if (drag.y < edge) window.scrollBy(0, -10); else if (drag.y > h - edge) window.scrollBy(0, 10);
+  drawLines();
+  requestAnimationFrame(autoscroll);
+}
+
+board.addEventListener("pointerover", e => {
+  const el = e.target.closest(".item");
+  if (!el) { hovered = null; applyHover(); return; }
+  const id = +el.dataset.id, t = el.dataset.side === "term" ? (links.has(id) ? id : null) : ownerOf(id);
+  hovered = t; applyHover();
+});
+board.addEventListener("pointerleave", () => { hovered = null; applyHover(); });
+
+new ResizeObserver(() => drawLines()).observe(board);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLines);
+start();
+</script>
+
+</body></html>
