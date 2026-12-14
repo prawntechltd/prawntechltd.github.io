@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electrolysis labelling quiz</title>
+<meta name="claude:search" content="An interactive IGCSE chemistry worksheet where a student labels a diagram of an electrolysis cell by dragging or tapping labels onto numbered parts, then checks their answers with explanations. It is followed by a nine-question multiple-choice quiz on electrolysis with instant feedback and a score. Blue and copper colours, a clean lab-diagram look, like a revision worksheet or drag-and-drop labelling exercise.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#141821,#eef1f7);--mute:light-dark(#566070,#a3abbb);--line:light-dark(#d6dbe6,#2d3548);--blue:light-dark(#2448c9,#7d9bff);--band:light-dark(#2448c9,#1b2f86);--cu:#e8590c;--card:light-dark(#f3f5fa,#171e2e);--ok:light-dark(#127a3e,#3ccf72);--bad:light-dark(#c2261b,#ff6b5e);--liq:light-dark(#cfe0ff,#203a70);--gas:light-dark(#ffffff,#0f1420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,34px)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--band);color:#fff;padding:30px 0 26px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:12px 0 0;max-width:64ch;opacity:.94}
+.tabs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.tabs a{color:#fff;background:rgba(255,255,255,.15);padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{background:rgba(255,255,255,.25)}
+</style>
+<header><div class="wrap">
+<h1>Label the electrolysis cell</h1>
+<p>Drag each label onto its number, or tap a label and then tap a number. Two of the labels are spares that don't belong anywhere. When you've finished, try the quiz underneath.</p>
+<div class="tabs"><a href="#label">Part 1: labelling</a><a href="#quiz">Part 2: quiz</a></div>
+</div></header>
+
+<style>
+#label{padding:28px 0 36px}
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.lab{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:var(--card);border-radius:18px;padding:10px 10px 6px}
+@media(min-width:821px){figure{position:sticky;top:16px}}
+figcaption{font-size:15px;color:var(--mute);padding:4px 10px 6px}
+svg{display:block;width:100%;height:auto}
+.glass{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.liq{fill:var(--liq)}.gas{fill:var(--gas)}
+.rod{fill:#3b4049;stroke:var(--ink);stroke-width:1}
+.wire{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.psu{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+.cell{stroke:var(--ink);stroke-linecap:round}
+.term{font:800 22px Archivo,sans-serif;fill:var(--ink);text-anchor:middle}
+.lead{stroke:var(--mute);stroke-width:1.6;stroke-dasharray:4 3}
+.mk{cursor:pointer}
+.mk circle{fill:var(--bg);stroke:var(--blue);stroke-width:2.5}
+.mk text{font:800 15px Archivo,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mk.sel circle{stroke:var(--cu);stroke-width:4}
+.mk.ok circle{stroke:var(--ok);fill:var(--ok)}.mk.ok text{fill:#fff}
+.mk.bad circle{stroke:var(--bad);fill:var(--bad)}.mk.bad text{fill:#fff}
+.ion circle{stroke:var(--ink);stroke-width:1.2}
+.ion text{font:800 18px sans-serif;text-anchor:middle;dominant-baseline:central;fill:#fff}
+.arr{stroke:var(--ink);stroke-width:2}
+.bub{fill:var(--gas);stroke:var(--ink);stroke-width:1;animation:rise 2.6s linear infinite}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-80px);opacity:0}}
+.side h2{margin-bottom:6px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:14px;margin:12px 0 18px;border:2px dashed var(--line);border-radius:14px;min-height:72px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:16px;touch-action:manipulation}
+.chip:hover{border-color:var(--blue)}
+.chip.on{background:var(--cu);border-color:var(--cu);color:#fff}
+.slots{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.slot{width:100%;display:flex;align-items:center;gap:12px;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 12px 6px 6px;min-height:48px}
+.slot .n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font:800 15px Archivo,sans-serif}
+.slot .t{font-weight:700}
+.slot.empty .t{color:var(--mute);font-weight:400}
+.slot.drop{border-color:var(--cu);border-style:dashed}
+.slot.ok{border-color:var(--ok)}.slot.ok .n{background:var(--ok)}
+.slot.bad{border-color:var(--bad)}.slot.bad .n{background:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btns button,.next{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700}
+.btns .pri,.next{background:var(--cu);border-color:var(--cu);color:#fff}
+.fb{margin-top:18px}
+.score{font:800 26px Archivo,sans-serif;margin:0 0 8px}
+.fb ul{margin:0;padding-inline-start:20px}.fb li{margin-bottom:8px}
+.fb b.ok{color:var(--ok)}.fb b.bad{color:var(--bad)}
+</style>
+<section id="label"><div class="wrap lab">
+<figure>
+<svg viewBox="0 0 600 500" role="img" aria-label="Electrolysis cell with nine numbered parts to label">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<path class="wire" d="M250 60H30V455H220V438"/>
+<path class="wire" d="M350 60H570V455H380V438"/>
+<rect class="psu" x="250" y="38" width="100" height="44" rx="6"/>
+<line class="cell" x1="262" y1="60" x2="292" y2="60" stroke-width="2.5"/>
+<line class="cell" x1="292" y1="46" x2="292" y2="74" stroke-width="2.5"/>
+<line class="cell" x1="306" y1="53" x2="306" y2="67" stroke-width="6"/>
+<line class="cell" x1="306" y1="60" x2="338" y2="60" stroke-width="2.5"/>
+<text class="term" x="236" y="50">+</text><text class="term" x="364" y="50">−</text>
+<rect class="liq" x="122" y="205" width="356" height="223"/>
+<path class="liq" d="M195 395V165A25 25 0 0 1 245 165V395Z"/>
+<path class="liq" d="M355 395V165A25 25 0 0 1 405 165V395Z"/>
+<path class="gas" d="M196.5 190V165A23.5 23.5 0 0 1 243.5 165V190Z"/>
+<path class="gas" d="M356.5 235V165A23.5 23.5 0 0 1 403.5 165V235Z"/>
+<rect class="rod" x="213" y="300" width="14" height="140" rx="2"/>
+<rect class="rod" x="373" y="300" width="14" height="140" rx="2"/>
+<circle class="bub" cx="217" cy="292" r="4"/><circle class="bub" cx="224" cy="292" r="3" style="animation-delay:-1.3s"/>
+<circle class="bub" cx="376" cy="292" r="4"/><circle class="bub" cx="384" cy="292" r="3" style="animation-delay:-.6s"/><circle class="bub" cx="380" cy="292" r="3.5" style="animation-delay:-1.5s"/><circle class="bub" cx="378" cy="292" r="3" style="animation-delay:-2.1s"/>
+<path class="glass" d="M195 395V165A25 25 0 0 1 245 165V395"/>
+<path class="glass" d="M355 395V165A25 25 0 0 1 405 165V395"/>
+<path class="glass" d="M120 175V430H480V175"/>
+<g style="color:var(--ink)">
+<line class="arr" x1="316" y1="275" x2="346" y2="275" marker-end="url(#ah)"/>
+<line class="arr" x1="284" y1="365" x2="254" y2="365" marker-end="url(#ah)"/>
+</g>
+<g class="ion"><circle cx="300" cy="275" r="13" fill="#e8590c"/><text x="300" y="275">+</text></g>
+<g class="ion"><circle cx="300" cy="365" r="13" fill="#2448c9"/><text x="300" y="364">−</text></g>
+<g class="ion"><circle cx="322" cy="320" r="11" fill="#e8590c"/><text x="322" y="320">+</text></g>
+<g class="ion"><circle cx="276" cy="320" r="11" fill="#2448c9"/><text x="276" y="319">−</text></g>
+<g class="mk" data-n="1" tabindex="0" role="button" aria-label="Part 1"><line class="lead" x1="300" y1="29" x2="300" y2="38"/><circle cx="300" cy="16" r="13"/><text x="300" y="16">1</text></g>
+<g class="mk" data-n="2" tabindex="0" role="button" aria-label="Part 2"><line class="lead" x1="125" y1="467" x2="125" y2="457"/><circle cx="125" cy="480" r="13"/><text x="125" y="480">2</text></g>
+<g class="mk" data-n="3" tabindex="0" role="button" aria-label="Part 3"><line class="lead" x1="98" y1="330" x2="212" y2="330"/><circle cx="85" cy="330" r="13"/><text x="85" y="330">3</text></g>
+<g class="mk" data-n="4" tabindex="0" role="button" aria-label="Part 4"><line class="lead" x1="502" y1="330" x2="388" y2="330"/><circle cx="515" cy="330" r="13"/><text x="515" y="330">4</text></g>
+<g class="mk" data-n="5" tabindex="0" role="button" aria-label="Part 5"><line class="lead" x1="98" y1="405" x2="165" y2="405"/><circle cx="85" cy="405" r="13"/><text x="85" y="405">5</text></g>
+<g class="mk" data-n="6" tabindex="0" role="button" aria-label="Part 6"><line class="lead" x1="300" y1="245" x2="300" y2="261"/><circle cx="300" cy="232" r="13"/><text x="300" y="232">6</text></g>
+<g class="mk" data-n="7" tabindex="0" role="button" aria-label="Part 7"><line class="lead" x1="300" y1="399" x2="300" y2="379"/><circle cx="300" cy="412" r="13"/><text x="300" y="412">7</text></g>
+<g class="mk" data-n="8" tabindex="0" role="button" aria-label="Part 8"><line class="lead" x1="502" y1="200" x2="405" y2="200"/><circle cx="515" cy="200" r="13"/><text x="515" y="200">8</text></g>
+<g class="mk" data-n="9" tabindex="0" role="button" aria-label="Part 9"><line class="lead" x1="98" y1="160" x2="200" y2="172"/><circle cx="85" cy="160" r="13"/><text x="85" y="160">9</text></g>
+</svg>
+<figcaption>Electrolysis of dilute sulfuric acid using inert graphite electrodes. The gases collect in the upside-down test tubes.</figcaption>
+</figure>
+
+<div class="side">
+<h2>Labels</h2>
+<p class="mute" style="margin:0">Tap a placed label to send it back.</p>
+<div id="bank" class="bank" aria-label="Unused labels"></div>
+<ol id="slots" class="slots"></ol>
+<div class="btns"><button id="check" class="pri">Check my labels</button><button id="show">Show answers</button><button id="reset">Start again</button></div>
+<div id="fb" class="fb" aria-live="polite"></div>
+</div>
+</div></section>
+
+<style>
+#quiz{background:var(--card);padding:36px 0 48px}
+.qcard{background:var(--bg);border-radius:18px;padding:22px;margin-top:18px;max-width:780px;border:1px solid var(--line)}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;color:var(--mute);margin:10px 0 14px}
+.q{font:800 clamp(20px,2.6vw,24px)/1.25 Archivo,sans-serif;margin:0 0 16px}
+.opts{display:grid;gap:8px}
+.opt{text-align:start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg))}
+.why{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--card)}
+.why b.ok{color:var(--ok)}.why b.bad{color:var(--bad)}
+.next{margin-top:14px}
+.big{font:800 clamp(40px,6vw,56px)/1 Archivo,sans-serif;color:var(--blue);margin:6px 0 10px}
+</style>
+<section id="quiz"><div class="wrap">
+<h2>Quick quiz</h2>
+<p class="mute" style="margin:8px 0 0">Nine questions on electrolysis. Pick an answer to see why it's right or wrong.</p>
+<div id="qcard" class="qcard" aria-live="polite"></div>
+</div></section>
+
+<script>
+{
+const T=[
+{n:1,a:'Power supply (d.c.)',x:'It provides a direct current. In the cell symbol the long, thin line is the positive terminal.'},
+{n:2,a:'Connecting wire',x:'Electrons flow through the wires in the external circuit. In the electrolyte the current is carried by ions instead.'},
+{n:3,a:'Anode',x:'It is joined to the positive terminal, so it is the anode. Negative ions lose electrons here (oxidation).'},
+{n:4,a:'Cathode',x:'It is joined to the negative terminal, so it is the cathode. Positive ions gain electrons here (reduction).'},
+{n:5,a:'Electrolyte',x:'The dilute sulfuric acid conducts electricity because its ions are free to move.'},
+{n:6,a:'Cation (positive ion)',x:'Positive ions (here H⁺) are attracted to the negative cathode.'},
+{n:7,a:'Anion (negative ion)',x:'Negative ions (OH⁻ and SO₄²⁻) are attracted to the positive anode.'},
+{n:8,a:'Hydrogen gas',x:'Hydrogen forms at the cathode: 2H⁺ + 2e⁻ → H₂. Its volume is twice that of the oxygen.'},
+{n:9,a:'Oxygen gas',x:'Oxygen forms at the anode: 4OH⁻ → O₂ + 2H₂O + 4e⁻. Only half as much gas collects here.'}];
+const EXTRA=['Chlorine gas','Electrons moving through the solution'];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bank=document.getElementById('bank'),slots=document.getElementById('slots'),fb=document.getElementById('fb');
+let chips,placed,sel,mark;
+function init(){chips=shuf([...T.map(t=>t.a),...EXTRA]);placed={};sel=null;mark={};fb.innerHTML='';render()}
+function render(){
+  const used=Object.values(placed);
+  const free=chips.filter(c=>!used.includes(c));
+  bank.innerHTML=free.length?free.map(c=>`<button class="chip${c===sel?' on':''}" draggable="true" data-c="${esc(c)}" aria-pressed="${c===sel}">${esc(c)}</button>`).join(''):'<span class="mute">All labels used.</span>';
+  slots.innerHTML=T.map(t=>{const p=placed[t.n];return `<li><button class="slot ${p?'':'empty'} ${mark[t.n]||''}" data-n="${t.n}"><span class="n">${t.n}</span><span class="t">${p?esc(p):(sel?'Tap to place here':'Empty')}</span></button></li>`}).join('');
+  document.querySelectorAll('.mk').forEach(g=>{g.classList.remove('ok','bad');if(mark[g.dataset.n])g.classList.add(mark[g.dataset.n])});
+}
+function changed(){mark={};fb.innerHTML=''}
+function place(n,c){for(const k in placed)if(placed[k]===c)delete placed[k];placed[n]=c;sel=null;changed();render()}
+function slotTap(n){if(sel)place(n,sel);else if(placed[n]){delete placed[n];changed();render()}}
+bank.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sel=sel===b.dataset.c?null:b.dataset.c;render()});
+bank.addEventListener('dragstart',e=>{const b=e.target.closest('.chip');if(b)e.dataTransfer.setData('text/plain',b.dataset.c)});
+slots.addEventListener('click',e=>{const b=e.target.closest('.slot');if(b)slotTap(+b.dataset.n)});
+slots.addEventListener('dragover',e=>{const b=e.target.closest('.slot');if(b){e.preventDefault();b.classList.add('drop')}});
+slots.addEventListener('dragleave',e=>{const b=e.target.closest('.slot');if(b)b.classList.remove('drop')});
+slots.addEventListener('drop',e=>{const b=e.target.closest('.slot');if(!b)return;e.preventDefault();const c=e.dataTransfer.getData('text/plain');if(c)place(+b.dataset.n,c)});
+document.querySelectorAll('.mk').forEach(g=>{
+  g.addEventListener('click',()=>slotTap(+g.dataset.n));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();slotTap(+g.dataset.n)}});
+  g.addEventListener('dragover',e=>e.preventDefault());
+  g.addEventListener('drop',e=>{e.preventDefault();const c=e.dataTransfer.getData('text/plain');if(c)place(+g.dataset.n,c)});
+});
+document.getElementById('check').addEventListener('click',()=>{
+  let s=0;const wrong=[];
+  T.forEach(t=>{if(placed[t.n]===t.a){mark[t.n]='ok';s++}else{mark[t.n]='bad';wrong.push(t)}});
+  render();
+  fb.innerHTML=`<p class="score">${s} out of ${T.length}</p>`+(wrong.length?`<p style="margin:0 0 8px">Have another look at ${wrong.length===1?'this one':'these'}:</p><ul>${wrong.map(t=>`<li><b class="bad">${t.n}.</b> ${placed[t.n]?'Not '+esc(placed[t.n])+'. ':'Still empty. '}Hint: ${hint(t.n)}</li>`).join('')}</ul>`:'<p style="margin:0">Every label is right. Try the quiz below.</p>');
+});
+const H={1:'what pushes the current round the circuit?',2:'what joins the parts together?',3:'look at which terminal of the power supply this electrode is joined to.',4:'look at which terminal of the power supply this electrode is joined to.',5:'what is the liquid that conducts?',6:'which way is this ion moving, and what charge does it carry?',7:'which way is this ion moving, and what charge does it carry?',8:'which electrode is under this tube, and which gas has the bigger volume?',9:'which electrode is under this tube, and which gas has the smaller volume?'};
+const hint=n=>H[n];
+document.getElementById('show').addEventListener('click',()=>{
+  placed={};T.forEach(t=>{placed[t.n]=t.a;mark[t.n]='ok'});sel=null;render();
+  fb.innerHTML=`<p class="score">Answers</p><ul>${T.map(t=>`<li><b class="ok">${t.n}. ${esc(t.a)}.</b> ${esc(t.x)}</li>`).join('')}</ul><p class="mute" style="margin:8px 0 0">The spares were chlorine gas (no chloride ions here) and electrons moving through the solution (ions carry the current in the electrolyte, not electrons).</p>`;
+});
+document.getElementById('reset').addEventListener('click',init);
+init();
+
+const Q=[
+{q:'Why must an ionic compound be molten or dissolved in water before it can be electrolysed?',o:['So its ions are free to move','So its electrons are free to move','So its molecules can split apart','So it is hot enough to react'],x:'In a solid the ions are held in a fixed lattice. Melting or dissolving lets them move to the electrodes and carry the current.'},
+{q:'Which electrode do positive ions (cations) move towards?',o:['The cathode, which is negative','The anode, which is positive','The anode, which is negative','The cathode, which is positive'],x:'Opposite charges attract, so positive ions move to the negative electrode: the cathode.'},
+{q:'Molten lead(II) bromide is electrolysed. What forms at the cathode?',o:['Lead','Bromine','Hydrogen','Oxygen'],x:'Pb²⁺ ions gain electrons at the cathode: Pb²⁺ + 2e⁻ → Pb. Bromine forms at the anode. There is no water, so no hydrogen or oxygen.'},
+{q:'Concentrated aqueous sodium chloride (brine) is electrolysed. What forms at each electrode?',o:['Chlorine at the anode, hydrogen at the cathode','Chlorine at the anode, sodium at the cathode','Oxygen at the anode, hydrogen at the cathode','Hydrogen at the anode, chlorine at the cathode'],x:'Sodium is more reactive than hydrogen, so hydrogen is discharged at the cathode. The concentrated chloride ions give chlorine at the anode. Sodium hydroxide is left in solution.'},
+{q:'What type of reaction happens at the anode?',o:['Oxidation, because ions lose electrons','Reduction, because ions gain electrons','Oxidation, because ions gain electrons','Neutralisation'],x:'Remember OIL RIG: oxidation is loss of electrons. Negative ions give up electrons at the anode.'},
+{q:'Which is the correct half-equation at the cathode during electrolysis of dilute sulfuric acid?',o:['2H⁺ + 2e⁻ → H₂','2H⁺ → H₂ + 2e⁻','4OH⁻ → O₂ + 2H₂O + 4e⁻','H⁺ + e⁻ → H₂'],x:'Hydrogen ions gain electrons (reduction). The equation must balance both atoms and charge, so two H⁺ need two electrons to make one H₂.'},
+{q:'Why are graphite electrodes often used in electrolysis?',o:['They conduct electricity and are inert','They react with the products to speed things up','They are insulators so no current is lost','They dissolve to supply extra ions'],x:'An inert electrode conducts but takes no part in the reaction, so the products come only from the electrolyte. Platinum is also inert.'},
+{q:'In the electrolysis of dilute sulfuric acid, what is the ratio of the volume of hydrogen to the volume of oxygen?',o:['2 : 1','1 : 2','1 : 1','4 : 1'],x:'Water is H₂O, so twice as many hydrogen molecules as oxygen molecules form. Equal numbers of gas molecules take up equal volumes, so the ratio is 2 : 1.'},
+{q:'Impure copper is purified by electrolysis of copper(II) sulfate solution. Where is the impure copper placed?',o:['As the anode','As the cathode','In the electrolyte as a powder','In both electrodes'],x:'The impure copper anode dissolves to form Cu²⁺ ions. Pure copper is deposited on the cathode, and impurities fall below the anode as sludge.'}];
+const qc=document.getElementById('qcard');
+let qi,score,order,opts,answered;
+function qstart(){order=shuf(Q);qi=0;score=0;qshow()}
+function qshow(){
+  answered=false;const q=order[qi];opts=shuf(q.o);
+  qc.innerHTML=`<div class="prog"><i style="width:${qi/order.length*100}%"></i></div><div class="meta"><span>Question ${qi+1} of ${order.length}</span><span>Score ${score}</span></div><p class="q">${esc(q.q)}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="qx"></div>`;
+}
+qc.addEventListener('click',e=>{
+  const b=e.target.closest('.opt');
+  if(b&&!answered){
+    answered=true;const q=order[qi],pick=opts[+b.dataset.i],right=pick===q.o[0];
+    if(right)score++;
+    qc.querySelectorAll('.opt').forEach(o=>{o.disabled=true;const t=opts[+o.dataset.i];if(t===q.o[0])o.classList.add('ok');else if(o===b)o.classList.add('bad')});
+    qc.querySelector('.meta span:last-child').textContent='Score '+score;
+    qc.querySelector('#qx').innerHTML=`<p class="why"><b class="${right?'ok':'bad'}">${right?'Correct.':'Not quite.'}</b> ${esc(q.x)}</p><button class="next">${qi+1<order.length?'Next question':'See my score'}</button>`;
+    qc.querySelector('.next').focus();
+    return;
+  }
+  if(e.target.closest('.next')){qi++;if(qi<order.length)qshow();else qend();return}
+  if(e.target.closest('.again'))qstart();
+});
+function qend(){
+  const p=score/order.length;
+  qc.innerHTML=`<div class="prog"><i style="width:100%"></i></div><p class="big">${score} / ${order.length}</p><p style="margin:0">${p===1?'A perfect score.':p>=.7?'Strong work. Look back at the explanations for any you missed.':'Worth another go: reread the labelled diagram above, then try again.'}</p><button class="next again">Try again</button>`;
+}
+qstart();
+}
+</script>
+</body></html>
